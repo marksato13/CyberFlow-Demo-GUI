@@ -19,6 +19,10 @@ sobre el tráfico que generan los contenedores en ese momento.
 
 ![Resumen](docs/capturas/01-resumen.png)
 
+> **¿Solo quieres verlo?** Hay una versión publicada, sin instalar nada y sin
+> usuario ni contraseña: **https://marksato13.github.io/CyberFlow-Demo-GUI/**
+> (es una *grabación* de esta demo; ver [Demo estática](#demo-estática-github-pages)).
+
 ## Requisitos
 
 - **Docker** con Compose v2 (Docker Desktop en Windows o macOS, Docker Engine en Linux).
@@ -132,6 +136,34 @@ Dicho claramente, para no confundir la demo con una medición:
   proceso equivalente está vivo, así que el verde del panel sigue siendo verdad.
 - **Docker reinicia → hueco.** Si apagas y enciendes, el panel avisa de un hueco en
   la traza durante la primera hora. Es correcto: no hubo publicaciones en ese rato.
+
+## Demo estática (GitHub Pages)
+
+https://marksato13.github.io/CyberFlow-Demo-GUI/ es el **mismo panel**, con la vista
+de administrador y sin login, reproduciendo una **grabación real** de esta demo:
+unos 20 minutos del ciclo de la Kali (escaneo, fuerza bruta, abuso HTTP y tráfico
+legítimo), que se repite. Nada se calcula en el navegador: cada respuesta de la API
+es la que dio el motor durante la grabación. Las acciones que escriben (*Preparar
+demo*, *Dejar limpio*, lista blanca) están deshabilitadas y un aviso lo dice.
+
+Cómo se hace, por si quieres volver a grabarla:
+
+```powershell
+.\demo.ps1 iniciar                                   # y deja que arranque el ciclo
+docker compose restart kali                          # el ciclo empieza a los 90 s
+docker compose cp herramientas/grabar_sitio.py sensor:/tmp/grabar_sitio.py
+docker compose exec sensor python /tmp/grabar_sitio.py --minutos 22 --salida /tmp/grabacion
+docker compose cp sensor:/tmp/grabacion sitio-grabacion
+python herramientas/construir_sitio.py sitio-grabacion   # deja el sitio en sitio/
+```
+
+- `herramientas/grabar_sitio.py` pide a la API cada 10 s lo mismo que pide el panel.
+- `herramientas/construir_sitio.py` toma el HTML real del panel e inserta delante
+  `sitio/demo-estatica.js`, que sustituye `fetch()` por la grabación y traslada el
+  reloj del navegador al momento grabado.
+- `herramientas/probar_sitio.py` recorre todas las vistas en un Chromium sin
+  interfaz y falla si hay errores de JavaScript o peticiones sin grabar.
+- El sitio se publica en la rama `gh-pages` (así `main` sigue siendo ligera).
 
 ## Licencia y autoría
 

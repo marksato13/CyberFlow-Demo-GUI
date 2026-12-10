@@ -4,3 +4,9 @@ __pycache__/
 producto/logs/
 producto/artifacts/feed-keys/
 *.pem
+# Sitio estático: se genera y se publica en la rama gh-pages, no en main.
+sitio/index.html
+sitio/datos/
+sitio/.nojekyll
+sitio-grabacion/
+.prueba-sitio/
