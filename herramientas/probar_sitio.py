@@ -3,7 +3,8 @@
     docker run --rm -v "$PWD:/w" -w /w mcr.microsoft.com/playwright/python:v1.55.0-noble \
       sh -c "pip install -q playwright==1.55.0 && python herramientas/probar_sitio.py"
 
-Sirve sitio/ bajo /CyberFlow-Demo-GUI/ (como GitHub Pages), abre cada vista en
+Sirve sitio/ bajo /CyberFlow-Demo-GUI/ (como GitHub Pages; con BASE=<url>
+prueba en cambio el sitio publicado), abre cada vista en
 los dos modos del panel y falla si hay errores de JavaScript o peticiones a la
 API que la grabación no cubre. Guarda capturas en /w/.prueba-sitio/.
 """
@@ -50,7 +51,8 @@ def main() -> int:
                 pag.on("response", lambda r, m=modo: problemas.append(f"{m} HTTP {r.status}: {r.url}")
                        if r.status >= 400 else None)
                 # Arranca en pleno escaneo (?t=), para ver alertas y respuestas.
-                pag.goto("http://127.0.0.1:8000/CyberFlow-Demo-GUI/?t=" + os.environ.get("T", ""),
+                base = os.environ.get("BASE", "http://127.0.0.1:8000/CyberFlow-Demo-GUI/")
+                pag.goto(base + "?t=" + os.environ.get("T", ""),
                          wait_until="networkidle")
                 for s in SECCIONES:
                     # El panel navega con su delegado de clics sobre a[href="#s-..."].
